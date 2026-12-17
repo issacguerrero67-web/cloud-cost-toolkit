@@ -1,0 +1,15 @@
+# Defaults check for Environment, Owner, Project and CostCenter.
+# Override to match your own standard:
+# required_tags = {
+#   Environment = ["prod", "staging", "dev"]
+#   Owner       = []
+#   CostCenter  = ["platform", "backend", "data"]
+# }
+
+# Single account: just the Config rule (AWS Config must already be recording)
+create_config_rule = true
+
+# Organization-wide (run from the management account)
+# create_organization_tag_policy = true
+# organization_target_ids        = ["r-ab12"]
+# enforced_for                   = []   # report-only; add types later to enforce
