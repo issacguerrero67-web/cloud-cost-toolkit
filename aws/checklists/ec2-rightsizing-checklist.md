@@ -8,13 +8,16 @@
 
 ## 🔍 Phase 1: Inventory & Baseline (Do This First)
 
-- [ ] Export all running EC2 instances from Cost Explorer → Group by **Instance Type**
+- [ ] Export all running EC2 instances (EC2 console → Instances → export CSV, or `aws ec2 describe-instances`)
+- [ ] In Cost Explorer, group EC2 spend by **Instance Type** to see where the money goes
 - [ ] Note each instance: Name, Type, Region, Monthly Cost, Attached to ASG? (Y/N)
 - [ ] Pull **CloudWatch CPU metrics** for last 30 days (avg + max)
 - [ ] Pull **CloudWatch NetworkIn/Out** for last 30 days
 - [ ] Check **Memory utilization** (requires CloudWatch agent — if not installed, flag it)
 
 > 💡 **Quick filter:** Any instance averaging <20% CPU over 30 days is a rightsizing candidate.
+
+> 🚀 **Shortcut:** Turn on **AWS Compute Optimizer** (free). It analyzes 14 days of metrics and recommends instance types for you, including Graviton options. Use its output to pre-fill the Findings Tracker below, then sanity-check against Phase 2.
 
 ---
 
@@ -30,12 +33,13 @@
 
 - [ ] Flag any instance with **avg CPU <20%** — candidate to downsize one tier
 - [ ] Flag any instance with **avg CPU <10%** — candidate to downsize two tiers or go Graviton
-- [ ] Check `t3.medium` or larger running non-bursty workloads → consider `t4g` (Graviton, ~20% cheaper)
+- [ ] Burstable `t3`/`t2` instances with occasional spikes → move to `t4g` (Graviton, ~20% cheaper)
+- [ ] `t3.medium` or larger running **steady, non-bursty** load (or accruing CPU credit charges in Unlimited mode) → move to a fixed-performance Graviton type like `m7g`/`c7g`
 
 ### Unattached Resources (Often Missed)
 
 - [ ] **Unattached EBS volumes** — EC2 → Volumes → filter "available"
-- [ ] **Unassociated Elastic IPs** — costs $0.005/hr each, adds up fast
+- [ ] **Unassociated Elastic IPs**: $0.005/hr each (~$3.60/mo). Note: since Feb 2024 AWS charges this for *every* public IPv4 address, attached or not
 - [ ] **Unused ENIs** sitting around after terminated instances
 
 ---
@@ -44,7 +48,7 @@
 
 ### On-Demand vs Savings Plans
 
-- [ ] Identify instances running **>720 hrs/month** (always-on) → Reserved or Savings Plan candidate
+- [ ] Identify instances running **~700+ hrs/month** (effectively always-on; a month is ~730 hrs) → Reserved or Savings Plan candidate
 - [ ] Check **Savings Plans utilization** in Cost Explorer — below 90%? You over-committed
 - [ ] Check **Reserved Instance utilization** — unused RIs are pure waste
 
@@ -105,7 +109,7 @@
 
 - [ ] Document all changes in your change log before modifying anything in prod
 - [ ] Test downsize on dev/staging first
-- [ ] Set a **Budget Alert** if not already configured (see `aws/terraform/`)
+- [ ] Set a **Budget Alert** if not already configured (see `aws/terraform/budget-alerts/`)
 - [ ] Schedule next review date: ___________
 
 ---
