@@ -12,8 +12,13 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        module: [aws/terraform/budget-alerts]
+        module:
+          - aws/terraform/budget-alerts
+          - aws/terraform/log-retention
+          - aws/terraform/s3-lifecycle
+          - aws/terraform/tagging-policy
     defaults:
       run:
         working-directory: ${{ matrix.module }}

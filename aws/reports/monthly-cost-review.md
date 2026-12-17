@@ -157,9 +157,9 @@
 ### Month 2 — Structural Fixes (Target: $X savings)
 
 - [ ] Purchase Savings Plan for always-on workloads → saves $X/mo
-- [ ] Implement S3 lifecycle policies → saves $X/mo
+- [ ] Implement S3 lifecycle policies (see aws/terraform/s3-lifecycle/) → saves $X/mo
 - [ ] Schedule dev/test environment stop/start → saves $X/mo
-- [ ] Set CloudWatch log retention policies → saves $X/mo
+- [ ] Set CloudWatch log retention policies (see aws/terraform/log-retention/) → saves $X/mo
 
 ### Month 3 — Long-Term Optimization (Target: $X savings)
 
@@ -219,7 +219,11 @@
 
 - [ ] `aws/checklists/ec2-rightsizing-checklist.md`
 - [ ] `aws/checklists/unused-resource-cleanup.md`
+- [ ] `aws/checklists/rds-rightsizing-checklist.md`
 - [ ] `aws/terraform/budget-alerts/` — deployed / recommended
+- [ ] `aws/terraform/log-retention/` — deployed / recommended
+- [ ] `aws/terraform/s3-lifecycle/` — deployed / recommended
+- [ ] `aws/terraform/tagging-policy/` — deployed / recommended
 - [ ] `guides/audit-prompt-library.md`
 
 ---

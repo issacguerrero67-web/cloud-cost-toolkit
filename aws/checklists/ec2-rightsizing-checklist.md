@@ -77,6 +77,7 @@
 - [ ] Tag-based cost allocation enabled in Billing preferences
 
 > ⚠️ Without tags you can't attribute cost. This is non-negotiable before scaling.
+> Find untagged resources automatically with `aws/terraform/tagging-policy/`.
 
 ---
 

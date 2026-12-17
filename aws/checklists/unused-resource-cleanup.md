@@ -104,6 +104,7 @@ aws ec2 describe-snapshots --owner-ids self --query 'Snapshots[*].[SnapshotId,Vo
 - [ ] RDS → Databases → check **DatabaseConnections** metric last 30 days
 - [ ] 0 connections in 30 days → snapshot and delete, or stop (stopped RDS still bills for storage, and **AWS automatically restarts it after 7 days**)
 - [ ] Dev/test RDS running 24/7? → Schedule stop/start or use Aurora Serverless v2
+- [ ] For a full database review, see `aws/checklists/rds-rightsizing-checklist.md`
 
 **CloudWatch metric:** `DatabaseConnections`: 0 over 30 days = idle
 
@@ -122,7 +123,7 @@ aws ec2 describe-snapshots --owner-ids self --query 'Snapshots[*].[SnapshotId,Vo
 
 ### Old CloudWatch Log Groups
 - [ ] CloudWatch → Log Groups → sort by **Size**
-- [ ] No retention policy set? → Set 30-90 day retention immediately
+- [ ] No retention policy set? → Set 30-90 day retention immediately (automate it: `aws/terraform/log-retention/`)
 - [ ] Lambda log groups from deleted functions → safe to delete
 
 ```bash
@@ -167,8 +168,9 @@ aws logs describe-log-groups --query 'logGroups[?retentionInDays==null].[logGrou
 Once you've done this manually once, automate it so waste doesn't creep back:
 - Deploy `aws/terraform/budget-alerts/` so spend spikes reach you immediately
 - Snapshot lifecycle: Amazon Data Lifecycle Manager or AWS Backup
-- CloudWatch log retention enforcement *(Terraform module on the Roadmap)*
-- Idle/untagged resource detection via AWS Config rules *(tagging policy module on the Roadmap)*
+- CloudWatch log retention enforcement: `aws/terraform/log-retention/`
+- S3 multipart, old-version and aging-data cleanup: `aws/terraform/s3-lifecycle/`
+- Untagged resource detection via AWS Config: `aws/terraform/tagging-policy/`
 - Check **Cost Optimization Hub** and **Trusted Advisor** cost checks monthly
 
 ---
