@@ -1,0 +1,13 @@
+{
+  "Rules": [
+    {
+      "ID": "everything-to-intelligent-tiering",
+      "Status": "Enabled",
+      "Filter": {},
+      "Transitions": [
+        { "Days": 0, "StorageClass": "INTELLIGENT_TIERING" }
+      ],
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+    }
+  ]
+}
