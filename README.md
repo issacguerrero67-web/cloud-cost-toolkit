@@ -1,6 +1,6 @@
 # Cloud Cost Toolkit
 
-> Practitioner-built cost optimization templates, checklists, and Terraform modules for AWS. Built by a working cloud infrastructure engineer
+> Practitioner-built cost optimization templates, checklists, and Terraform modules for AWS. Built by a working cloud infrastructure engineer.
 
 ---
 
@@ -13,6 +13,7 @@
 | --------------------------------------------- | --------------------------------------------------------------------------- |
 | `aws/checklists/ec2-rightsizing-checklist.md` | CPU/memory analysis, purchase model audit, Spot opportunities, tagging      |
 | `aws/checklists/unused-resource-cleanup.md`   | NAT Gateways, idle LBs, unassociated EIPs, orphaned EBS/snapshots, idle RDS |
+| `aws/checklists/rds-rightsizing-checklist.md` | Idle databases, storage, Extended Support charges, Graviton, purchase model  |
 
 
 ### Terraform Modules
@@ -20,7 +21,10 @@
 
 | Module                         | What It Does                                                                   |
 | ------------------------------ | ------------------------------------------------------------------------------ |
-| `aws/terraform/budget-alerts/` | Monthly budget with SNS email alerts at 50/80/100/120% deployable in 5 minutes |
+| `aws/terraform/budget-alerts/` | Monthly budget with email (and optional Slack) alerts at 50/80/100/120% of actual spend, plus a forecast early warning. Deployable in 5 minutes |
+| `aws/terraform/log-retention/` | Sets a retention policy on every CloudWatch log group that has none (logs default to "never expire"). Ships in dry-run mode |
+| `aws/terraform/s3-lifecycle/` | S3 lifecycle rules: cleans up failed multipart uploads and old versions, tiers and expires aging data. Includes ready-to-use JSON templates |
+| `aws/terraform/tagging-policy/` | Finds resources missing cost allocation tags (AWS Config) and standardizes tag keys and values (Organizations tag policy) |
 
 
 ### Report Templates
@@ -36,7 +40,7 @@
 
 | File                             | What It Covers                                        |
 | -------------------------------- | ----------------------------------------------------- |
-| `guides/audit-prompt-library.md` | AI prompt library for running cost audits efficiently |
+| `guides/audit-prompt-library.md` | Copy-paste AI prompts for every audit step: spend overview, rightsizing, cleanup, commitments, report writing and a QA pass |
 
 
 ---
@@ -54,14 +58,20 @@
 
 ### Run your first audit in 30 minutes
 
-1. Pull `aws/checklists/ec2-rightsizing-checklist.md` identify your biggest EC2 waste
-2. Pull `aws/checklists/unused-resource-cleanup.md` kill idle resources immediately
-3. Deploy `aws/terraform/budget-alerts/` never get surprised by your bill again
-4. Fill out `aws/reports/monthly-cost-review.md` document findings and track savings
+1. Pull `aws/checklists/ec2-rightsizing-checklist.md`: identify your biggest EC2 waste
+2. Pull `aws/checklists/unused-resource-cleanup.md`: kill idle resources immediately
+3. Deploy `aws/terraform/budget-alerts/`: never get surprised by your bill again
+4. Fill out `aws/reports/monthly-cost-review.md`: document findings and track savings
+
+Want to move faster? `guides/audit-prompt-library.md` has a prompt for each of these steps.
 
 ### Deploy budget alerts in 5 minutes
 
 ```hcl
+provider "aws" {
+  region = "us-east-1"
+}
+
 module "budget_alerts" {
   source = "github.com/issacguerrero67-web/cloud-cost-toolkit//aws/terraform/budget-alerts"
 
@@ -75,19 +85,22 @@ module "budget_alerts" {
 terraform init && terraform apply
 ```
 
+Then click the confirmation link AWS SNS emails you; alerts don't start until you do.
+See the [module README](aws/terraform/budget-alerts/README.md) for service/tag scoping and Slack.
+
 ---
 
 ## Roadmap
 
-- [ ] EC2 rightsizing checklist
-- [ ] Unused resource cleanup tracker
-- [ ] Budget alerts Terraform module
-- [ ] Monthly cost review report template
-- [ ] AI audit prompt library
-- [ ] S3 lifecycle policy templates
-- [ ] Log retention Terraform module
-- [ ] Tagging policy Terraform module
-- [ ] RDS rightsizing checklist
+- [x] EC2 rightsizing checklist
+- [x] Unused resource cleanup tracker
+- [x] Budget alerts Terraform module
+- [x] Monthly cost review report template
+- [x] AI audit prompt library
+- [x] S3 lifecycle policy templates
+- [x] Log retention Terraform module
+- [x] Tagging policy Terraform module
+- [x] RDS rightsizing checklist
 - [ ] Case study library
 
 ---
@@ -113,8 +126,9 @@ Direct email: [issacguerrero67@gmail.com](mailto:issacguerrero67@gmail.com)
 
 ## License
 
-MIT use freely, attribution appreciated.
+[MIT](LICENSE): use freely, attribution appreciated.
 
 ---
 
-*Built with real-world AWS migration experience.*  *2026 Issac Guerrero Cloud Cost Toolkit*
+*Built with real-world AWS migration experience.*  
+*© 2026 Issac Guerrero, Cloud Cost Toolkit*

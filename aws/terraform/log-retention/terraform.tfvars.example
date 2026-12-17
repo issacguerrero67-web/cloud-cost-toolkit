@@ -1,0 +1,9 @@
+# Start in dry-run, check the Lambda's logs, then flip to false.
+dry_run           = true
+retention_in_days = 30
+
+# Optional
+# name_prefix         = "my-startup-prod"
+# override_existing   = false
+# exclude_prefixes    = ["/aws/cloudtrail/", "/audit/"]
+# schedule_expression = "rate(1 day)"

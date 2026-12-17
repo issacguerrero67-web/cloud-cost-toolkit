@@ -7,7 +7,7 @@
 
 ## Why This Matters
 Unused resources are pure waste — no business value, 100% cost. A single forgotten NAT Gateway
-runs ~$32/mo. Three unassociated Elastic IPs = $10.80/mo. Orphaned snapshots from 2022?
+runs ~$32/mo before data charges. Three unassociated Elastic IPs = $10.80/mo. Orphaned snapshots from 2022?
 Still billing you. This checklist finds and kills all of it.
 
 ---
@@ -19,9 +19,10 @@ Still billing you. This checklist finds and kills all of it.
 - [ ] Any NAT GW with **0 bytes processed** in last 7 days → candidate for deletion
 - [ ] Dev/test VPCs using NAT GW? → Replace with NAT Instance (~$4/mo vs $32+/mo)
 - [ ] Single NAT GW serving multiple AZs in non-prod? → Acceptable tradeoff for cost
+- [ ] Heavy S3/DynamoDB traffic going through NAT? → Add **gateway VPC endpoints** (free) to stop paying $0.045/GB NAT data processing on it
 
 **Console path:** VPC → NAT Gateways
-**CloudWatch metric:** `BytesOutToDestination` — 0 over 7 days = unused
+**CloudWatch metrics:** `BytesOutToDestination` and `BytesInFromSource`. Both 0 over 7 days = unused
 
 | NAT GW ID | VPC | Bytes Processed (7d) | Monthly Cost | Action |
 |-----------|-----|----------------------|--------------|--------|
@@ -46,7 +47,8 @@ Still billing you. This checklist finds and kills all of it.
 ### Elastic IPs
 - [ ] EC2 → Elastic IPs → filter **Association ID = blank**
 - [ ] Every unassociated EIP = $0.005/hr = **$3.60/mo each**
-- [ ] Release any not actively needed — they're free when associated
+- [ ] Release any not actively needed
+- [ ] Note: since Feb 2024, AWS charges $0.005/hr for **all** public IPv4 addresses, associated or not. Associated EIPs aren't free, so also check whether resources really need a public IP
 
 **CLI shortcut:**
 ```bash
@@ -82,7 +84,7 @@ aws ec2 describe-volumes --filters Name=status,Values=available --query 'Volumes
 - [ ] EC2 → Snapshots → filter **Owner = self**
 - [ ] Sort by **Start time** ascending — anything older than 90 days review carefully
 - [ ] Check if source volume still exists — if not, snapshot is likely orphaned
-- [ ] Set a **retention policy** going forward (see aws/terraform/ for automation)
+- [ ] Set a **retention policy** going forward (Amazon Data Lifecycle Manager or AWS Backup)
 
 **CLI shortcut:**
 ```bash
@@ -90,7 +92,7 @@ aws ec2 describe-snapshots --owner-ids self --query 'Snapshots[*].[SnapshotId,Vo
 ```
 
 > ⚠️ Never delete snapshots without confirming they're not used by an AMI first.
-> Check: `aws ec2 describe-images --filters Name=block-device-mapping.snapshot-id,Values=snap-xxxxx`
+> Check: `aws ec2 describe-images --owners self --filters Name=block-device-mapping.snapshot-id,Values=snap-xxxxx`
 
 | Snapshot ID | Size | Age | Source Volume Exists? | Action |
 |-------------|------|-----|-----------------------|--------|
@@ -100,10 +102,11 @@ aws ec2 describe-snapshots --owner-ids self --query 'Snapshots[*].[SnapshotId,Vo
 
 ### Idle RDS Instances
 - [ ] RDS → Databases → check **DatabaseConnections** metric last 30 days
-- [ ] 0 connections in 30 days → stop or delete (stopped RDS still bills for storage)
+- [ ] 0 connections in 30 days → snapshot and delete, or stop (stopped RDS still bills for storage, and **AWS automatically restarts it after 7 days**)
 - [ ] Dev/test RDS running 24/7? → Schedule stop/start or use Aurora Serverless v2
+- [ ] For a full database review, see `aws/checklists/rds-rightsizing-checklist.md`
 
-**CloudWatch metric:** `DatabaseConnections` — 0 over 14 days = idle
+**CloudWatch metric:** `DatabaseConnections`: 0 over 30 days = idle
 
 | DB Identifier | Engine | Connections (30d) | Monthly Cost | Action |
 |---------------|--------|-------------------|--------------|--------|
@@ -120,7 +123,7 @@ aws ec2 describe-snapshots --owner-ids self --query 'Snapshots[*].[SnapshotId,Vo
 
 ### Old CloudWatch Log Groups
 - [ ] CloudWatch → Log Groups → sort by **Size**
-- [ ] No retention policy set? → Set 30-90 day retention immediately
+- [ ] No retention policy set? → Set 30-90 day retention immediately (automate it: `aws/terraform/log-retention/`)
 - [ ] Lambda log groups from deleted functions → safe to delete
 
 ```bash
@@ -162,11 +165,13 @@ aws logs describe-log-groups --query 'logGroups[?retentionInDays==null].[logGrou
 
 ## 🔁 Automate It Next
 
-Once you've done this manually once, see `aws/terraform/` for:
-- Snapshot lifecycle automation
-- EIP release alerts
-- CloudWatch log retention enforcement
-- Idle resource tagging via AWS Config rules
+Once you've done this manually once, automate it so waste doesn't creep back:
+- Deploy `aws/terraform/budget-alerts/` so spend spikes reach you immediately
+- Snapshot lifecycle: Amazon Data Lifecycle Manager or AWS Backup
+- CloudWatch log retention enforcement: `aws/terraform/log-retention/`
+- S3 multipart, old-version and aging-data cleanup: `aws/terraform/s3-lifecycle/`
+- Untagged resource detection via AWS Config: `aws/terraform/tagging-policy/`
+- Check **Cost Optimization Hub** and **Trusted Advisor** cost checks monthly
 
 ---
 

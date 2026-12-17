@@ -1,0 +1,17 @@
+bucket_name = "my-app-logs"
+
+# Pick the pieces you need. Anything left out is off.
+
+# Application / access logs: cheaper after 30 days, gone after a year
+# standard_ia_days = 30
+# glacier_ir_days  = 90
+# expiration_days  = 365
+
+# Unknown access pattern: let S3 figure it out
+# intelligent_tiering_days = 0
+
+# Versioned bucket: stop paying for every old version forever
+# noncurrent_version_expiration_days = 30
+
+# Only apply tiering/expiry under a prefix
+# prefix = "logs/"
