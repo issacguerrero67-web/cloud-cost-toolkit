@@ -27,7 +27,9 @@ locals {
 
   has_service_filter     = length(var.services) > 0
   has_cost_center_filter = var.cost_center_tag != ""
-  has_slack              = var.slack_webhook_url != ""
+  # Whether Slack is enabled is not secret (the URL is), so drop sensitivity
+  # from the boolean; otherwise it taints counts and outputs that use it.
+  has_slack = nonsensitive(var.slack_webhook_url != "")
 
   # Budgets expects user-defined tag filters as "user:<TagKey>$<TagValue>".
   # Note: a literal "$${" in HCL is an escape for "${", so format() is used here

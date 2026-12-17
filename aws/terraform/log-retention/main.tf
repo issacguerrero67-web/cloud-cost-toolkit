@@ -14,7 +14,6 @@ terraform {
 }
 
 data "aws_caller_identity" "current" {}
-data "aws_region" "current" {}
 data "aws_partition" "current" {}
 
 locals {
@@ -28,7 +27,10 @@ locals {
     var.tags
   )
 
-  log_group_arn_prefix = "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group"
+  # Region comes from the module's own log group ARN (arn:partition:logs:REGION:...),
+  # which avoids data.aws_region attributes that differ between provider v5 and v6.
+  region               = split(":", aws_cloudwatch_log_group.enforcer.arn)[3]
+  log_group_arn_prefix = "arn:${data.aws_partition.current.partition}:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group"
 }
 
 # ─── Lambda package ────────────────────────────────────────────────────────────
